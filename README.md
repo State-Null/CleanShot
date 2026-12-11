@@ -1,51 +1,22 @@
 # CleanShot
 
-One-key clean screenshots, **XIris Atmospheric Photo Boost**, and **XIris Sun-Sweep Timelapse** (auto-compiled to GIF / MP4 / WebP) for **Final Fantasy XI (Windower 4)**.
+One-key clean screenshots for **Final Fantasy XI (Windower 4)** — press **`Print Screen`** to automatically hide FFXI's HUD, nameplates, and **every Windower addon & plugin overlay** without disabling or unloading a single addon.
 
-![CleanShot Blueblade Fell 24h XIris Timelapse](preview.gif)
-*Captured completely hands-free in-game with `//snap tl 24h 96 loop boost gif+mp4` (`10 fps`, soft ND-filter shutter drag).*
+---
 
 ## Why CleanShot?
 
-Windower's built-in `bind sysrq screenshot png hide` has three common frustrations:
-1. It leaves **FFXI's native HUD** (chat log, menus, compass, party list) visible unless you manually press `Scroll Lock` before and after.
-2. It leaves **character/NPC/mob nameplates, Master Stars, and Linkshell icons** visible unless you manually type `/names off` and `/names on`.
-3. Because `bind sysrq` fires asynchronously from the keyboard hook, keypresses that land between D3D8 `EndScene()` and `Present()` (very common with high-FPS GPUs, VSync, dgVoodoo, or XIris Frame Generation) capture a dirty frame with every Windower overlay (`FFXIDB`, `Timers`, `showfps`, `XIVCrossbar`, `EquipViewer`, `GearSwap`, etc.) still drawn.
+Normally, getting a truly clean screenshot in Windower 4 means manually toggling `Scroll Lock`, typing `/names off`, and hoping `screenshot png hide` doesn't race your renderer — or unloading addons and losing GearSwap modes, ZoneTimer clocks, and Timers bars.
 
-**CleanShot** fixes all three automatically with **zero addon unloading and zero state loss** — GearSwap modes, ZoneTimer clocks, Timers buffs, and party trackers stay completely untouched.
+**CleanShot** handles all of it automatically in a single keypress with **zero addon unloading and zero state loss**:
 
----
+1. **Hides FFXI's native HUD** (chat log, menus, compass, party list) via state-tracked `Scroll Lock` — preserving your state if you already hid the HUD manually.
+2. **Hides character, NPC, and mob nameplates** (including Master Stars and Linkshell icons) via `/names off` — preserving manual `/names` state and suppressing system chat echo.
+3. **Fixes Windower's `EndScene`/`Present` overlay race** by firing `screenshot <format> hide` **synchronously inside `prerender` (`IDirect3DDevice8::BeginScene`)**, deterministically activating `Hook.dll`'s native overlay skip so **100% of Windower addons, `FFXIDB`, `Timers`, `showfps`, and console** disappear cleanly for that frame — even under high-FPS pacing, VSync, dgVoodoo, or XIris Frame Generation.
+4. **Flushes temporal buffers** (`120 ms` / `>= 5` frames) so DLSS / upscalers leave zero ghosted UI artifacts.
+5. **Restores everything seamlessly** in ~180 ms (with a 2.5 s watchdog failsafe).
 
-## Features
-
-* **One-Key Clean Screenshots (`Print Screen`)**
-  * Silences Windower console echo (`console_displayactivity 0`).
-  * Automatically hides FFXI's native HUD via state-tracked `Scroll Lock` (preserves your state if you already toggled Scroll Lock manually).
-  * Automatically hides all PC/NPC/mob nameplates, Master Stars, and Linkshell icons via `/names off` (preserves manual `/names` state and suppresses system chat echo).
-  * Waits a brief settle window (`120 ms` / `>= 5` frames) so DLSS / XIris / FrameGen temporal buffers flush with zero ghosted UI.
-  * Executes `screenshot <format> hide` **synchronously inside `prerender` (`IDirect3DDevice8::BeginScene`)**, deterministically hitting Windower's native `EndScene` overlay kill-switch before `Present()` captures the frame.
-  * Restores everything seamlessly in ~180 ms (with a 2.5 s watchdog failsafe).
-* **Raw Screenshots (`Ctrl + Print Screen`)**
-  * Still lets you capture full HUD, chat logs, parses, and Windower overlays whenever you want them.
-* **Photo Mode & XIris Atmospheric Boost (`//snap photo` / `//snap boost`)**
-  * Keeps FFXI HUD, `/names`, and `showfps` hidden while you orbit the camera and fire instant clean shots with `Print Screen`.
-  * On **XIris** clients, optionally applies live volumetric god-ray & mist presets (`cinema` / `subtle`) via XIris's per-process IPC (`look-command-<pid>.txt`), snapshotting and restoring your exact gameplay settings automatically on exit, cancel, logout, or unload.
-* **XIris Sun-Sweep Timelapse Engine (`//snap tl ...`)**
-  * Sweeps XIris `sun stage on` + `sun hour <H>` across built-in presets (`golden`, `dawn`, `day`, `sunset`, `night`, `24h`) or any custom hour range (supports decimals, `HH:MM`, and midnight wraps).
-  * Shows a **live viewfinder HUD** (`CleanShot TL [24h] 24/96 | Sun 06:00 | ~72s left | [ESC] Cancel`) visible to *you* and **100% invisible** in every captured frame.
-  * Press **`ESC`** at any time to abort immediately (even while FFXI's HUD is hidden).
-  * Silently launches a background FFmpeg compiler that organizes raw PNGs into `screenshots/timelapse/` and builds **2-pass palette GIF**, **1080p H.264 MP4**, and/or **24-bit Animated WebP** — with built-in **ND-filter shutter drag** (`tmix`) for creamy, relaxing rolling clouds, `loop` / `pingpong` / `crossfade` modes, and optional `< 10 MB` Discord GIF auto-fit.
-  * Instant re-encoding (`//snap reencode ...`) lets you tweak FPS, width, shutter drag, loop mode, or formats from saved PNGs without re-shooting.
-
----
-
-## Requirements
-
-| Feature | Requirements |
-|---|---|
-| Clean Screenshots, Countdown, Photo Mode | **Windower 4 only** (zero external Lua libraries, zero extra installs) |
-| XIris Atmospheric Boost | **XIris** renderer running in FFXI |
-| XIris Sun-Sweep Timelapse (`//snap tl`) | XIris + Windower's built-in **Run** plugin + **Python 3** + **FFmpeg** on `PATH` *(optional: `Pillow` for `crossfade` loop mode)* |
+**Zero external Lua libraries. Works out of the box on vanilla FFXI, dgVoodoo, and XIris.**
 
 ---
 
@@ -65,7 +36,6 @@ Windower's built-in `bind sysrq screenshot png hide` has three common frustratio
    //lua load cleanshot
    ```
 3. *(Optional)* Auto-load on startup by adding `lua load cleanshot;` to `Windower4/scripts/init.txt`.
-   *(For timelapses, ensure Windower's built-in `Run` plugin is enabled in the Windower launcher.)*
 
 ---
 
@@ -73,26 +43,50 @@ Windower's built-in `bind sysrq screenshot png hide` has three common frustratio
 
 | Key | Action |
 |---|---|
-| `Print Screen` (`sysrq`) | Take a 100% clean screenshot (hides HUD, `/names`, and all Windower overlays) |
-| `Ctrl + Print Screen` (`^sysrq`) | Take a raw screenshot (keeps HUD, chat, and Windower overlays) |
-| `ESC` *(during timelapse/countdown)* | Instant cancel — restores HUD, `/names`, and XIris lighting immediately |
+| `Print Screen` (`sysrq`) | Take a **100% clean screenshot** (hides FFXI HUD, `/names`, and all Windower overlays) |
+| `Ctrl + Print Screen` (`^sysrq`) | Take a **raw screenshot** (keeps HUD, chat logs, parses, and Windower overlays) |
+| `ESC` *(during countdown/timelapse)* | Instant cancel — restores HUD and `/names` immediately |
 
 ---
 
-## Commands (`//cleanshot`, `//cshot`, `//snap`)
+## Core Commands (`//cleanshot`, `//cshot`, `//snap`)
 
-### Screenshots & Photo Mode
 | Command | Description |
 |---|---|
 | `//snap` | Take a clean screenshot immediately |
-| `//snap <seconds>` | Countdown timer before capturing (e.g. `//snap 3` for emotes/poses) |
+| `//snap <seconds>` | Countdown timer before capturing (e.g. `//snap 3` for emotes, WS, or poses) |
 | `//snap raw` | Take a raw screenshot with UI & overlays visible |
-| `//snap photo [cinema\|subtle\|raw]` | Toggle Photo Mode (hides HUD/names/FPS + optional XIris boost) |
-| `//snap boost [cinema\|subtle\|off]` | Live-toggle XIris god-ray & mist boost anytime |
-| `//snap photoboost <cinema\|subtle\|off>` | Set default XIris boost used by Photo Mode |
-| `//snap cancel` | Cancel active countdown, capture, or timelapse |
+| `//snap photo` *(or `//snap toggle`)* | Toggle **Photo Mode** — keeps FFXI HUD, `/names`, and `showfps` hidden while you move/orbit the camera for multiple instant `Print Screen` shots |
+| `//snap format <png\|jpg\|bmp>` | Set screenshot format (default: `png`) |
+| `//snap names [on\|off]` | Toggle hiding `/names` during capture (default: `on`) |
+| `//snap ui [on\|off]` | Toggle hiding FFXI HUD (`Scroll Lock`) during capture (default: `on`) |
+| `//snap delay <ms>` | Tune pre-capture settle delay (`50`–`2000`, default: `120`) |
+| `//snap notify [on\|off]` | Toggle post-capture chat confirmation (default: `on`) |
+| `//snap bind [on\|off]` | Toggle automatic `sysrq` / `^sysrq` keybinding (default: `on`) |
+| `//snap sync [visible\|hidden]` | Resync tracked Scroll Lock state if loaded while HUD was already hidden |
+| `//snap cancel` | Cancel an active countdown, capture, or timelapse |
+| `//snap status` / `//snap help` | Show active configuration and command help |
 
-### XIris Sun-Sweep Timelapse
+---
+
+## Bonus: XIris Photo Boost & Sun-Sweep Timelapse *(Optional)*
+
+If you run the **XIris** renderer, CleanShot automatically detects XIris's per-process IPC (`look-command-<pid>.txt`) and unlocks two extra features — both snapshot your live XIris settings before making changes and restore them automatically on exit, cancel, logout, or unload. *(Ignored cleanly if you don't use XIris.)*
+
+![CleanShot Blueblade Fell 24h XIris Timelapse](preview.gif)
+*Captured completely hands-free in-game with `//snap tl 24h 96 loop boost gif+mp4` (`10 fps`, soft ND-filter shutter drag).*
+
+### XIris Atmospheric Boost
+Live-toggles volumetric god-rays, fog, and ground mist profiles (`cinema` or `subtle`) without touching your saved gameplay settings:
+* `//snap boost [cinema|subtle|off]` — Live-toggle atmospheric boost anytime
+* `//snap photo [cinema|subtle|raw]` — Photo Mode with chosen boost (`raw` keeps your current lighting)
+* `//snap photoboost <cinema|subtle|off>` — Set default boost used by `//snap photo`
+
+### XIris Sun-Sweep Timelapse (`//snap tl ...`)
+*Additional requirements for timelapse compilation only:* Windower's built-in **Run** plugin + **Python 3** + **FFmpeg** on `PATH` *(optional: `Pillow` for `crossfade` loops)*.
+
+Steps XIris `sun stage on` + `sun hour <H>` across a preset or custom hour range, shows a live viewfinder pill visible to *you* and **100% invisible** in captured frames, then silently compiles **2-pass palette GIF**, **1080p H.264 MP4**, and/or **24-bit Animated WebP** into `screenshots/timelapse/`.
+
 | Command | Description |
 |---|---|
 | `//snap tl golden` | `14:00 → 19:00`, 60 frames, `pingpong` (afternoon god-rays into sunset) |
@@ -102,7 +96,7 @@ Windower's built-in `bind sysrq screenshot png hide` has three common frustratio
 | `//snap tl night` | `19:00 → 05:30`, 60 frames, `loop` (crosses midnight cleanly) |
 | `//snap tl 24h` | `00:00 → 24:00`, 96 frames, seamless 24h infinite loop |
 | `//snap tl <start> <end> [frames] [flags]` | Custom sweep, e.g. `//snap tl 13:30 18:30 60 pingpong boost gif+mp4` |
-| `//snap reencode [flags]` | Re-encode your most recent timelapse folder with new settings |
+| `//snap reencode [flags]` | Re-encode your last timelapse folder with new FPS, width, drag, or loop mode |
 
 **Combinable Timelapse Flags (any order):**
 * **Frames:** `5`–`600` (e.g. `//snap tl 24h 96`)
@@ -113,29 +107,13 @@ Windower's built-in `bind sysrq screenshot png hide` has three common frustratio
 * **Camera Slider:** `panleft`, `panright` *(subtle camera pan pulse between frames)*
 * **Tuning:** `fps=<1..60>`, `width=<240..3840>`, `mp4width=<320..3840>`, `settle=<150..5000>`, `discord` *(auto-fit GIF `< 9.8 MB`)*, `keep` / `clean`
 
-### Persistent Settings
-| Command | Description |
-|---|---|
-| `//snap format <png\|jpg\|bmp>` | Screenshot format (default: `png`) |
-| `//snap names [on\|off]` | Hide `/names` during capture (default: `on`) |
-| `//snap ui [on\|off]` | Hide FFXI HUD via Scroll Lock (default: `on`) |
-| `//snap delay <ms>` | Single-shot settle delay (`50`–`2000`, default: `120`) |
-| `//snap tloutputs <fmt>` | Default timelapse output formats (default: `gif+mp4`) |
-| `//snap tlfps <N>` | Default timelapse playback FPS (default: `10`) |
-| `//snap tlwidth <px>` | Default timelapse GIF/WebP width (default: `960`) |
-| `//snap tldrag <off\|soft\|heavy>` | Default ND-filter cloud shutter drag (default: `soft`) |
-| `//snap tlsettle <ms>` | Timelapse GI/DLSS settle delay after XIris ack (default: `550`) |
-| `//snap tlboost <cinema\|subtle\|off>` | Default XIris boost for timelapses (default: `off`) |
-| `//snap tlkeep [on\|off]` | Keep raw PNG frames in subfolder after compile (default: `on`) |
-| `//snap tldiscord [on\|off]` | Auto-fit timelapse GIFs under 9.8 MB for Discord (default: `off`) |
-| `//snap sync [visible\|hidden]` | Resync tracked Scroll Lock state if loaded while HUD was already hidden |
-| `//snap status` / `//snap help` | Show active configuration, XIris status, and command help |
+**Persistent Timelapse Defaults:** `//snap tloutputs`, `//snap tlfps`, `//snap tlwidth`, `//snap tldrag <off|soft|heavy>`, `//snap tlsettle`, `//snap tlboost`, `//snap tlkeep`, `//snap tldiscord`.
 
 ---
 
-## Troubleshooting & Tips
+## Troubleshooting & Safety
 
 * **Windows 11 Snipping Tool steals Print Screen:** Disable *Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"* so Windower receives `sysrq`.
-* **Close `//xiris` before starting a timelapse:** XIris's settings panel renders outside Windower's `Hook.dll`, so close the `//xiris` window before running `//snap tl`.
-* **Loaded while HUD was already hidden?** Run `//snap sync hidden` once so `CleanShot` knows your Scroll Lock state.
-* **Strict Safety:** Uses strictly official client inputs (`setkey`, `input /names`, `screenshot`) and local XIris IPC — **zero packet injection**.
+* **Loaded while HUD was already hidden?** Run `//snap sync hidden` once so CleanShot knows your Scroll Lock state.
+* **Using `//snap tl` with XIris:** Close the `//xiris` panel before starting a timelapse (XIris's settings UI renders outside Windower's `Hook.dll`). Press **`ESC`** anytime to abort.
+* **Zero Packet Injection:** Uses strictly official client commands (`setkey`, `input /names`, `screenshot`) and local XIris IPC.
