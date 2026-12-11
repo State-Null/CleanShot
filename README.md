@@ -113,7 +113,7 @@ Steps XIris `sun stage on` + `sun hour <H>` across a preset or custom hour range
 
 ## Troubleshooting & Safety
 
-* **Windows 11 Snipping Tool steals Print Screen:** Disable *Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"* so Windower receives `sysrq`.
+* **If Windows 11 Snipping Tool steals Print Screen:** Disable *Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"* so Windower receives `sysrq`.
 * **Loaded while HUD was already hidden?** Run `//snap sync hidden` once so CleanShot knows your Scroll Lock state.
 * **Using `//snap tl` with XIris:** Close the `//xiris` panel before starting a timelapse (XIris's settings UI renders outside Windower's `Hook.dll`). Press **`ESC`** anytime to abort.
 * **Zero Packet Injection:** Uses strictly official client commands (`setkey`, `input /names`, `screenshot`) and local XIris IPC.
